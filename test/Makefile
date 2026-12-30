@@ -6,7 +6,8 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = project.v
+PROJECT_SOURCES = tt_um_systolic_mm.v mm_core.v input_regs.v controller.v systolic2x2.v pe.v \
+                  tick_gen.v button_cond.v vga_display.v vga_timing.v vga_select.v bin2dec9.v
 
 ifneq ($(GATES),yes)
 

@@ -25,10 +25,19 @@ module tb ();
 `ifdef GL_TEST
   wire VPWR = 1'b1;
   wire VGND = 1'b0;
+  wire is_gl = 1'b1;   // tells test.py this is the gate-level run
+`else
+  wire is_gl = 1'b0;
 `endif
 
-  // Replace tt_um_example with your module name:
-  tt_um_example user_project (
+  // RTL run: shorten the button debounce (TICK_BITS = 3) so a press takes
+  // about 100 clocks instead of about 500,000. The gate-level netlist has the
+  // real value (16) built in, so no override is possible there.
+`ifdef GL_TEST
+  tt_um_systolic_mm user_project (
+`else
+  tt_um_systolic_mm #(.TICK_BITS(3)) user_project (
+`endif
 
       // Include power ports for the Gate Level test:
 `ifdef GL_TEST
