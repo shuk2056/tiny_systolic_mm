@@ -35,8 +35,13 @@ async def start_and_reset(dut):
     await ClockCycles(dut.clk, 5)
 
 
-def bit(value, n):
-    return (int(value) >> n) & 1
+def bit(signal, n):
+    """Read one bit of an output. Reads only that bit, so unknown (X) values on
+    the other bits don't matter: in the gate-level test, registers without a
+    reset (such as the color pipeline) start as X until they are first loaded."""
+    b = signal.value[n]
+    assert b.is_resolvable, f"bit {n} of {signal._name} is {b} (not 0 or 1)"
+    return int(b)
 
 
 @cocotb.test()
@@ -50,7 +55,7 @@ async def test_vga_sync(dut):
     low_start = None
     for cycle in range(3000):
         await ClockCycles(dut.clk, 1)
-        h = bit(dut.uo_out.value, HSYNC_BIT)
+        h = bit(dut.uo_out, HSYNC_BIT)
         if prev == 1 and h == 0:
             falls.append(cycle)
             low_start = cycle
@@ -65,7 +70,7 @@ async def test_vga_sync(dut):
     assert all(w == 96 for w in widths), f"hsync pulse should be 96 clocks, got {widths}"
 
     # vsync should stay high (inactive) during the first lines after reset
-    assert bit(dut.uo_out.value, VSYNC_BIT) == 1, "vsync should be high near the top of the frame"
+    assert bit(dut.uo_out, VSYNC_BIT) == 1, "vsync should be high near the top of the frame"
 
     # All bidirectional pins must be inputs (uio_oe = 0)
     assert int(dut.uio_oe.value) == 0, "uio_oe should be 0 (all bidirectional pins are inputs)"
